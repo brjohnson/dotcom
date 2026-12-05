@@ -3,32 +3,57 @@
 *{box-sizing:border-box}body{margin:0;background:#090909;color:#e6e5e0;font:16px system-ui,sans-serif}main{min-height:100svh;display:flex;flex-direction:column;justify-content:center;max-width:680px;margin:auto;padding:64px 28px 48px}canvas{width:100%;height:clamp(280px,48vh,460px);display:block;touch-action:pan-y;cursor:crosshair}h1{font-size:clamp(32px,6vw,46px);font-weight:450;letter-spacing:-.05em;margin:12px 0}p{color:#aaa;line-height:1.8;margin:0}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:16px;margin-top:22px}nav a{display:grid;place-items:center;width:44px;height:44px;color:#999}nav a:hover,nav a:focus-visible{color:white}svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}button{background:none;border:0;color:#999;font:inherit;cursor:pointer;padding:8px}button:focus-visible,a:focus-visible{outline:2px solid white}
 </style></head><body><main><canvas aria-label="Rotating organic particle sculpture"></canvas><section><h1>Barrett Johnson</h1><p>Product marketing at <a href="https://mercury.com">Mercury</a>.<br>Previously at Scenery, Webflow &amp; Swiftype.</p><nav aria-label="Social links"><a href="https://github.com/brjohnson" aria-label="GitHub"><svg viewBox="0 0 24 24"><path d="M9 19c-4 1.5-4-2-6-2.5M15 22v-4a3.5 3.5 0 0 0-1-2.7c3.3-.4 6.7-1.6 6.7-7A5.5 5.5 0 0 0 19 4.5 5 5 0 0 0 18.8 1S17.5.6 15 2.5a13 13 0 0 0-6 0C6.5.6 5.2 1 5.2 1A5 5 0 0 0 5 4.5a5.5 5.5 0 0 0-1.7 3.8c0 5.4 3.4 6.6 6.7 7A3.5 3.5 0 0 0 9 18v4"/></svg></a><a href="https://www.linkedin.com/in/barrettrolandjohnson" aria-label="LinkedIn"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="4" height="13"/><circle cx="5" cy="4" r="1.7"/><path d="M11 21V8h4v2c1-3 7-3 7 3v8h-4v-7c0-3-3-3-3 0v7z"/></svg></a><a href="mailto:get@barrettjohnson.me" aria-label="Email"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 6 10 7L22 6"/></svg></a><button aria-label="Pause animation" title="Pause animation">Ⅱ</button></nav></section></main><script>
 const c=document.querySelector('canvas'),g=c.getContext('2d'),b=document.querySelector('button');
-let w,h,angle=.3,tilt=.34,time=0,mode=0,mix=0,px=-1000,py=-1000,drag=null,paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let w,h,angle=.3,tilt=.34,time=0,mode=0,px=-1000,py=-1000,drag=null,paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let seed=781;const rand=()=>((seed=seed*16807%2147483647)/2147483647);
 const points=Array.from({length:12000},(_,i)=>{const z=1-2*(i+.5)/12000,u=i*2.399963229728653,q=Math.sqrt(1-z*z);return {u:rand()*Math.PI*2,v:rand()*2-1,a:rand(),x:q*Math.cos(u),y:z,z:q*Math.sin(u),dx:0,dy:0}});
 c.style.touchAction='none';c.style.cursor='grab';
-c.tabIndex=0;c.setAttribute('aria-label','Interactive Möbius particle sculpture. Drag to rotate, tap or press Enter to morph.');
+c.tabIndex=0;c.setAttribute('aria-label','Interactive particle sculpture. Drag to rotate, tap or press Enter to cycle through seven forms.');
 function resize(){w=c.clientWidth;h=c.clientHeight;let d=Math.min(devicePixelRatio||1,2);c.width=w*d;c.height=h*d;g.setTransform(d,0,0,d,0,0)}
 new ResizeObserver(resize).observe(c);resize();
 function pointer(e){const r=c.getBoundingClientRect();px=e.clientX-r.left;py=e.clientY-r.top}
 c.onpointerdown=e=>{pointer(e);drag={x:px,y:py,d:0,id:e.pointerId};c.setPointerCapture(e.pointerId);c.style.cursor='grabbing'};
 c.onpointermove=e=>{pointer(e);if(drag&&drag.id===e.pointerId){let dx=px-drag.x,dy=py-drag.y;drag.d+=Math.hypot(dx,dy);angle+=dx*.009;tilt=Math.max(-1.4,Math.min(1.4,tilt+dy*.008));drag.x=px;drag.y=py}};
-function end(e,tap){if(drag&&drag.id===e.pointerId){if(tap&&drag.d<8)mode=1-mode;drag=null;c.style.cursor='grab'}px=py=-1000}
+function end(e,tap){if(drag&&drag.id===e.pointerId){if(tap&&drag.d<8)mode=(mode+1)%7;drag=null;c.style.cursor='grab'}px=py=-1000}
 c.onpointerup=e=>end(e,true);c.onpointercancel=e=>end(e,false);c.onlostpointercapture=e=>end(e,false);c.onpointerleave=()=>{if(!drag)px=py=-1000};
-c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();mode=1-mode}else if(e.key.startsWith('Arrow')){e.preventDefault();if(e.key==='ArrowLeft')angle-=.15;if(e.key==='ArrowRight')angle+=.15;if(e.key==='ArrowUp')tilt=Math.max(-1.4,tilt-.15);if(e.key==='ArrowDown')tilt=Math.min(1.4,tilt+.15)}};
+c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();mode=(mode+1)%7}else if(e.key.startsWith('Arrow')){e.preventDefault();if(e.key==='ArrowLeft')angle-=.15;if(e.key==='ArrowRight')angle+=.15;if(e.key==='ArrowUp')tilt=Math.max(-1.4,tilt-.15);if(e.key==='ArrowDown')tilt=Math.min(1.4,tilt+.15)}};
 function toggle(){b.textContent=paused?'▶':'Ⅱ';b.setAttribute('aria-label',paused?'Play animation':'Pause animation');b.title=paused?'Play animation':'Pause animation'}
 b.onclick=()=>{paused=!paused;toggle()};toggle();
+const bridge=[];
+function line(A,B,n,j=.006){for(let i=0;i<n;i++){let t=rand();bridge.push(A.map((v,k)=>v+(B[k]-v)*t+(rand()-.5)*j))}}
+for(let i=0;i<2500;i++)bridge.push([(rand()-.5)*5,(rand()-.5)*.075,(rand()-.5)*.48]);
+for(let x of [-1.15,1.15]){
+ for(let z of [-.24,.24])for(let i=0;i<700;i++)bridge.push([x+(rand()-.5)*.17,-.65+rand()*2.12,z+(rand()-.5)*.15]);
+ for(let i=0;i<650;i++)bridge.push([x+(rand()-.5)*.19,1.25+rand()*.22,(rand()-.5)*.64]);
+ for(let i=0;i<220;i++){let t=rand();bridge.push([x+(rand()-.5)*.17,.65+Math.sqrt(Math.max(0,1-(2*t-1)**2))*.48,(t-.5)*.48])}
+}
+for(let z of [-.25,.25]){
+ const cable=x=>Math.abs(x)<=1.15?.13+1.25*(x/1.15)**2:1.38-(Math.abs(x)-1.15)*.94;
+ for(let i=0;i<1300;i++){let x=(rand()-.5)*5;bridge.push([x,cable(x),z])}
+ for(let i=0;i<65;i++){let x=-2.5+i*5/64;line([x,0,z],[x,cable(x),z],24);if(i%2===0)line([x,0,z],[x+.25,Math.max(0,cable(x)-.13),z],12)}
+ line([-2.5,.12,z],[2.5,.12,z],450);line([-2.5,-.09,z],[2.5,-.09,z],450);
+}
+for(let i=bridge.length-1;i>0;i--){let j=Math.floor(rand()*(i+1));[bridge[i],bridge[j]]=[bridge[j],bridge[i]]}
+points.forEach((p,i)=>{p.bridge=bridge[i%bridge.length];p.phase=rand()*Math.PI*2;p.i=i});
 let last=0;
 function draw(t){
  const dt=Math.min(40,t-last||16);last=t;
- if(!paused){if(!drag)angle+=dt*.00022;time+=dt*.00065;mix+=(mode-mix)*(1-Math.exp(-dt*.0035))}else mix=mode;
+ if(!paused){if(!drag)angle+=dt*.00022;time+=dt*.00065;}
  g.clearRect(0,0,w,h);
  const s=Math.min(w,h)*.30,ca=Math.cos(angle),sa=Math.sin(angle),ct=Math.cos(tilt),st=Math.sin(tilt),ease=1-Math.exp(-dt*.012);
  for(const p of points){
  const u=p.u,v=p.v*.48,tw=u*.5+.18*Math.sin(u*2-time),rad=.98+v*Math.cos(tw)+.06*Math.cos(3*u-time);
  let x=rad*Math.cos(u),y=rad*Math.sin(u),z=v*Math.sin(tw)+.08*Math.sin(2*u+time);
  const r=1+.12*Math.sin(4*p.x+3*p.y+time)*Math.cos(4*p.z-time*.7);
- x+=(p.x*r-x)*mix;y+=(p.y*r-y)*mix;z+=(p.z*r-z)*mix;
+ const a=p.phase;
+ if(mode===1){x=p.x*r;y=p.y*r;z=p.z*r}
+ else if(mode===2){const R=.94+.36*Math.cos(a)+.035*Math.sin(3*u+time);x=R*Math.cos(u);y=R*Math.sin(u);z=.36*Math.sin(a)}
+ else if(mode===3){const t=4*Math.PI*p.i/12000,ph=t+(p.i%2)*Math.PI+.08*Math.sin(time);x=.55*Math.cos(ph)+.09*Math.cos(a);z=.55*Math.sin(ph)+.09*Math.sin(a);y=2.5*p.i/12000-1.25}
+ else if(mode===4){const R=.72+.28*Math.cos(3*u);x=R*Math.cos(2*u)+.12*Math.cos(a);y=R*Math.sin(2*u)+.12*Math.sin(a);z=.35*Math.sin(3*u)+.09*p.v}
+ else if(mode===5){x=p.v*1.05;y=Math.sin(a)*1.05;z=.65*(x*x-y*y)+.05*Math.sin(3*x+time)}
+ else if(mode===6){x=p.bridge[0]*.55;y=-(p.bridge[1]-.36)*.55;z=p.bridge[2]*.55}
+ const m=paused||p.cx===undefined?1:1-Math.exp(-dt*.0035);
+ p.cx=(p.cx??x)+(x-(p.cx??x))*m;p.cy=(p.cy??y)+(y-(p.cy??y))*m;p.cz=(p.cz??z)+(z-(p.cz??z))*m;
+ x=p.cx;y=p.cy;z=p.cz;
  let xx=x*ca+z*sa,zz=-x*sa+z*ca,yy=y*ct-zz*st;zz=y*st+zz*ct;
  const k=4.5/(4.5-zz),sx=w/2+xx*s*k,sy=h/2+yy*s*k,dx=sx-px,dy=sy-py,d=Math.hypot(dx,dy);
  const f=!paused&&d<80&&d>0?44*Math.pow(1-d/80,1.4):0;
