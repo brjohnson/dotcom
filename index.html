@@ -3,35 +3,38 @@
 *{box-sizing:border-box}body{margin:0;background:#090909;color:#e6e5e0;font:16px system-ui,sans-serif}header{position:absolute;top:0;left:0;padding:28px;font-weight:600;letter-spacing:-1px}main{min-height:100svh;display:flex;flex-direction:column;justify-content:center;max-width:680px;margin:auto;padding:64px 28px 48px}canvas{width:100%;height:clamp(280px,48vh,460px);display:block;touch-action:pan-y;cursor:crosshair}h1{font-size:clamp(32px,6vw,46px);font-weight:450;letter-spacing:-.05em;margin:12px 0}p{color:#aaa;line-height:1.8;margin:0}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:16px;margin-top:22px}nav a{display:grid;place-items:center;width:44px;height:44px;color:#999}nav a:hover,nav a:focus-visible{color:white}svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}button{background:none;border:0;color:#999;font:inherit;cursor:pointer;padding:8px}button:focus-visible,a:focus-visible{outline:2px solid white}
 </style></head><body><header>brj</header><main><canvas aria-label="Rotating organic particle sculpture"></canvas><section><h1>Barrett Johnson.</h1><p>Product marketing at <a href="https://mercury.com">Mercury</a>.<br>Previously at Scenery, Webflow &amp; Swiftype.</p><nav aria-label="Social links"><a href="https://github.com/brjohnson" aria-label="GitHub"><svg viewBox="0 0 24 24"><path d="M9 19c-4 1.5-4-2-6-2.5M15 22v-4a3.5 3.5 0 0 0-1-2.7c3.3-.4 6.7-1.6 6.7-7A5.5 5.5 0 0 0 19 4.5 5 5 0 0 0 18.8 1S17.5.6 15 2.5a13 13 0 0 0-6 0C6.5.6 5.2 1 5.2 1A5 5 0 0 0 5 4.5a5.5 5.5 0 0 0-1.7 3.8c0 5.4 3.4 6.6 6.7 7A3.5 3.5 0 0 0 9 18v4"/></svg></a><a href="https://www.linkedin.com/in/barrettrolandjohnson" aria-label="LinkedIn"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="4" height="13"/><circle cx="5" cy="4" r="1.7"/><path d="M11 21V8h4v2c1-3 7-3 7 3v8h-4v-7c0-3-3-3-3 0v7z"/></svg></a><a href="mailto:get@barrettjohnson.me" aria-label="Email"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 6 10 7L22 6"/></svg></a><button aria-label="Pause animation" title="Pause animation">Ⅱ</button></nav></section></main><script>
 const c=document.querySelector('canvas'),g=c.getContext('2d'),b=document.querySelector('button');
-let w,h,angle=.3,time=0,px=-1000,py=-1000,paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let w,h,angle=.3,tilt=.34,time=0,mode=0,mix=0,px=-1000,py=-1000,drag=null,paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let seed=781;const rand=()=>((seed=seed*16807%2147483647)/2147483647);
-const points=Array.from({length:12000},(_,i)=>{
- const z=1-2*(i+.5)/12000, u=i*2.399963229728653, q=Math.sqrt(1-z*z);
- return {x:q*Math.cos(u),y:z,z:q*Math.sin(u),a:rand(),r: .87+.13*rand(),dx:0,dy:0};
-});
+const points=Array.from({length:12000},(_,i)=>{const z=1-2*(i+.5)/12000,u=i*2.399963229728653,q=Math.sqrt(1-z*z);return {u:rand()*Math.PI*2,v:rand()*2-1,a:rand(),x:q*Math.cos(u),y:z,z:q*Math.sin(u),dx:0,dy:0}});
+c.style.touchAction='none';c.style.cursor='grab';
+c.tabIndex=0;c.setAttribute('aria-label','Interactive Möbius particle sculpture. Drag to rotate, tap or press Enter to morph.');
 function resize(){w=c.clientWidth;h=c.clientHeight;let d=Math.min(devicePixelRatio||1,2);c.width=w*d;c.height=h*d;g.setTransform(d,0,0,d,0,0)}
 new ResizeObserver(resize).observe(c);resize();
 function pointer(e){const r=c.getBoundingClientRect();px=e.clientX-r.left;py=e.clientY-r.top}
-c.onpointerdown=c.onpointermove=pointer;
-c.onpointerleave=c.onpointerup=c.onpointercancel=()=>{px=py=-1000};
+c.onpointerdown=e=>{pointer(e);drag={x:px,y:py,d:0,id:e.pointerId};c.setPointerCapture(e.pointerId);c.style.cursor='grabbing'};
+c.onpointermove=e=>{pointer(e);if(drag&&drag.id===e.pointerId){let dx=px-drag.x,dy=py-drag.y;drag.d+=Math.hypot(dx,dy);angle+=dx*.009;tilt=Math.max(-1.4,Math.min(1.4,tilt+dy*.008));drag.x=px;drag.y=py}};
+function end(e,tap){if(drag&&drag.id===e.pointerId){if(tap&&drag.d<8)mode=1-mode;drag=null;c.style.cursor='grab'}px=py=-1000}
+c.onpointerup=e=>end(e,true);c.onpointercancel=e=>end(e,false);c.onlostpointercapture=e=>end(e,false);c.onpointerleave=()=>{if(!drag)px=py=-1000};
+c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();mode=1-mode}else if(e.key.startsWith('Arrow')){e.preventDefault();if(e.key==='ArrowLeft')angle-=.15;if(e.key==='ArrowRight')angle+=.15;if(e.key==='ArrowUp')tilt=Math.max(-1.4,tilt-.15);if(e.key==='ArrowDown')tilt=Math.min(1.4,tilt+.15)}};
 function toggle(){b.textContent=paused?'▶':'Ⅱ';b.setAttribute('aria-label',paused?'Play animation':'Pause animation');b.title=paused?'Play animation':'Pause animation'}
 b.onclick=()=>{paused=!paused;toggle()};toggle();
 let last=0;
 function draw(t){
- let dt=Math.min(40,t-last||16);last=t;
- if(!paused){angle+=dt*.000075;time+=dt*.00022}
+ const dt=Math.min(40,t-last||16);last=t;
+ if(!paused){if(!drag)angle+=dt*.00022;time+=dt*.00065;mix+=(mode-mix)*(1-Math.exp(-dt*.0035))}else mix=mode;
  g.clearRect(0,0,w,h);
- const s=Math.min(w,h)*.35,ca=Math.cos(angle),sa=Math.sin(angle),ease=1-Math.exp(-dt*.008);
+ const s=Math.min(w,h)*.30,ca=Math.cos(angle),sa=Math.sin(angle),ct=Math.cos(tilt),st=Math.sin(tilt),ease=1-Math.exp(-dt*.012);
  for(const p of points){
-  const r=p.r*(1+.13*Math.sin(4*p.x+3*p.y+time)*Math.cos(4*p.z-time*.7)+.08*Math.sin(6*p.y-3*p.z+time*.8)+.035*Math.sin(time));
-  let x=p.x*r,y=p.y*r,z=p.z*r;
-  let xx=x*ca+z*sa,zz=-x*sa+z*ca,yy=y*.94-zz*.34;zz=y*.34+zz*.94;
-  const k=4.5/(4.5-zz),sx=w/2+xx*s*k,sy=h/2+yy*s*k,dx=sx-px,dy=sy-py,d=Math.hypot(dx,dy);
-  const f=!paused&&d<80&&d>0?44*Math.pow(1-d/80,1.4):0;
-  if(!paused){p.dx+=(dx/(d||1)*f-p.dx)*ease;p.dy+=(dy/(d||1)*f-p.dy)*ease}else{p.dx=p.dy=0}
-  const alpha=Math.max(.04,Math.min(.8,(.12+p.a*.30)*(1+zz*.65)));
-  g.fillStyle='rgba(221,223,217,'+alpha+')';
-  const size=k*(.48+p.a*.65);g.fillRect(sx+p.dx,sy+p.dy,size,size);
+ const u=p.u,v=p.v*.48,tw=u*.5+.18*Math.sin(u*2-time),rad=.98+v*Math.cos(tw)+.06*Math.cos(3*u-time);
+ let x=rad*Math.cos(u),y=rad*Math.sin(u),z=v*Math.sin(tw)+.08*Math.sin(2*u+time);
+ const r=1+.12*Math.sin(4*p.x+3*p.y+time)*Math.cos(4*p.z-time*.7);
+ x+=(p.x*r-x)*mix;y+=(p.y*r-y)*mix;z+=(p.z*r-z)*mix;
+ let xx=x*ca+z*sa,zz=-x*sa+z*ca,yy=y*ct-zz*st;zz=y*st+zz*ct;
+ const k=4.5/(4.5-zz),sx=w/2+xx*s*k,sy=h/2+yy*s*k,dx=sx-px,dy=sy-py,d=Math.hypot(dx,dy);
+ const f=!paused&&d<80&&d>0?44*Math.pow(1-d/80,1.4):0;
+ if(!paused){p.dx+=(dx/(d||1)*f-p.dx)*ease;p.dy+=(dy/(d||1)*f-p.dy)*ease}else p.dx=p.dy=0;
+ const alpha=Math.max(.04,Math.min(.85,(.13+p.a*.32)*(1+zz*.65)));
+ g.fillStyle='rgba(221,223,217,'+alpha+')';const size=k*(.48+p.a*.65);g.fillRect(sx+p.dx,sy+p.dy,size,size);
  }
  requestAnimationFrame(draw)
 }
