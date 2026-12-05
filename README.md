@@ -1,72 +1,30 @@
 # dotcom
 
-Personal website of Barrett Johnson. A minimal, monochromatic homepage built around an interactive, procedurally generated sculpture.
+The personal website of Barrett Johnson — [barrettjohnson.me](https://barrettjohnson.me).
 
-- Intended domain: [barrettjohnson.me](https://barrettjohnson.me) (custom domain migration in progress)
-- Deployment preview: [dotcom.brjcode.workers.dev](https://dotcom.brjcode.workers.dev/)
+A minimal, monochromatic homepage centered on an interactive generative sculpture.
 
-## Sculpture
+## Generative sculpture
 
-The current iteration renders 12,000 particles as a deforming Möbius strip. The strip uses a parametric half-twist, animated surface deformation, perspective projection and depth-dependent particle opacity. An organic sphere, sampled using a Fibonacci distribution, serves as a secondary form.
+The sculpture is composed of 12,000 particles arranged along a parametric Möbius strip. A half-twist defines its continuous surface, while time-dependent trigonometric functions introduce fluid deformation.
 
-- Drag to rotate the sculpture.
-- Click or tap to morph between forms.
-- Hover or touch to repel nearby particles.
-- Focus the sculpture and use arrow keys to rotate, or Enter/Space to morph.
-- Use the pause control to stop automatic motion. The initial animation state respects the system's reduced-motion preference.
+Each particle has a position in three-dimensional space. A custom perspective projection maps these coordinates onto a two-dimensional canvas, with particle size and opacity varying according to depth.
 
-All geometry is generated in JavaScript; there are no external models or textures.
+The sculpture can also transform into an organic sphere. Its spherical coordinates are distributed using a Fibonacci lattice, with animated radial displacement creating an irregular surface. Particles interpolate between the two geometries to produce a continuous morph.
 
-## Stack
+## Interaction
 
-- HTML, CSS and vanilla JavaScript
-- Canvas 2D with custom 3D projection
-- Cloudflare Workers static assets
-- GitHub-based deployment
+- Drag to rotate the sculpture in three dimensions.
+- Click or tap to transform between the two forms.
+- Move a pointer across the sculpture to repel nearby particles, which gradually return to their original positions.
+- Use the pause control to stop automatic motion.
 
-No application framework, runtime dependencies, bundler or build step.
+Keyboard controls and support for the system's reduced-motion preference are built in.
 
-## Local development
+## Implementation
 
-Clone the repository and open `index.html` in a browser, or serve it locally:
+The site is written in HTML, CSS and vanilla JavaScript. The sculpture is rendered using the Canvas 2D API, with custom geometry, projection and animation logic rather than a 3D rendering library.
 
-```sh
-git clone https://github.com/brjohnson/dotcom.git
-cd dotcom
-python3 -m http.server 8000
-```
+All geometry is generated programmatically in the browser. There are no external models, textures, frameworks or runtime dependencies.
 
-Open http://localhost:8000.
-
-## Repository structure
-
-```text
-index.html       Homepage, styles and particle engine
-wrangler.jsonc   Cloudflare Worker configuration
-README.md        Project documentation
-```
-
-## Deployment
-
-The main branch is connected to Cloudflare Workers. Changes pushed to GitHub trigger deployment through the configured Cloudflare build integration.
-
-To deploy manually with Node.js and an authenticated Cloudflare account:
-
-```sh
-npx wrangler deploy
-```
-
-The Worker is named `dotcom`. Custom domains are managed in Cloudflare under the Worker's Domains & Routes settings. Domain registration remains with Namecheap.
-
-The current asset directory is the repository root. Before adding private material or additional project files, move public assets into a dedicated directory and update the Wrangler configuration.
-
-## Future directions
-
-- Explore additional procedural forms and architectural wireframes.
-- Incorporate original line drawings into the sculpture.
-- Add a selected works page.
-- Profile rendering performance across desktop and mobile devices.
-
-## Contact
-
-[get@barrettjohnson.me](mailto:get@barrettjohnson.me)
+The entire homepage is contained in a single HTML file and hosted on Cloudflare Workers as static assets, with deployments managed through GitHub.
