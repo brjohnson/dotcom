@@ -64,7 +64,7 @@ function draw(t){
  if(!paused){p.dx+=(dx/(d||1)*f-p.dx)*ease;p.dy+=(dy/(d||1)*f-p.dy)*ease}else p.dx=p.dy=0;
  p.globeMix+=((mode===3?1:0)-p.globeMix)*m;
  const baseAlpha=Math.max(.04,Math.min(.85,(.13+p.a*.32)*(1+zz*.65)));
- const earthAlpha=(p.land?.22+p.a*.46:.025+p.a*.065)*(zz>0?.55+Math.min(1,zz)*.45:.09);
+ const earthAlpha=(p.land?.40+p.a*.55:.055+p.a*.11)*(zz>0?.78+Math.min(1,zz)*.22:.18);
  const alpha=baseAlpha+(earthAlpha-baseAlpha)*p.globeMix;
  g.fillStyle='rgba(221,223,217,'+alpha+')';const size=k*((.48+p.a*.65)*(1-p.globeMix)+(p.land?.48+p.a*.65:.35+p.a*.4)*p.globeMix);g.fillRect(sx+p.dx,sy+p.dy,size,size);
  }
