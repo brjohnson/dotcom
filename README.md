@@ -1,4 +1,4 @@
-# dotcom
+# brj dotcom
 
 My personal website, [barrettjohnson.me](https://barrettjohnson.me).
 
