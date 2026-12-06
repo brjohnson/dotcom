@@ -34,6 +34,9 @@ for(let z of [-.25,.25]){
 }
 for(let i=bridge.length-1;i>0;i--){let j=Math.floor(rand()*(i+1));[bridge[i],bridge[j]]=[bridge[j],bridge[i]]}
 points.forEach((p,i)=>{p.bridge=bridge[i%bridge.length];p.phase=rand()*Math.PI*2;p.i=i});
+const land=[[[-168,66],[-140,70],[-105,73],[-80,73],[-60,58],[-55,48],[-78,43],[-81,26],[-97,19],[-88,16],[-83,9],[-96,17],[-116,32],[-125,49],[-140,60]],[[-81,12],[-61,10],[-49,0],[-35,-7],[-42,-23],[-54,-34],[-67,-55],[-75,-43],[-72,-18],[-81,-5]],[[-73,60],[-55,59],[-20,72],[-25,82],[-60,83]],[[-10,36],[-10,44],[2,51],[-5,58],[12,59],[20,71],[40,69],[55,68],[70,73],[105,77],[145,73],[179,65],[160,55],[140,48],[129,35],[121,23],[108,10],[100,5],[95,22],[80,8],[72,20],[57,26],[51,39],[36,36],[28,42],[15,39]],[[-17,15],[-10,32],[12,37],[33,31],[43,12],[51,11],[42,-12],[33,-26],[19,-35],[9,-30],[-1,-6],[-10,5]],[[35,30],[48,30],[57,20],[47,12],[40,17]],[[113,-22],[122,-14],[137,-12],[153,-25],[150,-38],[133,-35],[116,-34]],[[47,-13],[50,-16],[47,-25],[43,-22]],[[96,5],[106,-6],[119,-9],[120,-3],[110,3]],[[130,-3],[151,-5],[146,-10],[132,-8]],[[130,32],[142,46],[145,43],[137,34]],[[166,-34],[178,-38],[168,-47],[165,-44]]];
+function inside(x,y,p){let hit=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [xi,yi]=p[i],[xj,yj]=p[j];if((yi>y)!=(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)hit=!hit}return hit}
+for(const p of points){const lon=Math.atan2(p.x,p.z)*180/Math.PI,lat=Math.asin(p.y)*180/Math.PI;p.land=lat< -72||land.some(poly=>inside(lon,lat,poly));p.globeMix=0}
 let last=0;
 function draw(t){
  const dt=Math.min(40,t-last||16);last=t;
@@ -47,7 +50,7 @@ function draw(t){
  const a=p.phase;
  if(mode===1){x=p.x*r;y=p.y*r;z=p.z*r}
  else if(mode===2){const R=.94+.36*Math.cos(a)+.035*Math.sin(3*u+time);x=R*Math.cos(u);y=R*Math.sin(u);z=.36*Math.sin(a)}
- else if(mode===3){const t=4*Math.PI*p.i/12000,ph=t+(p.i%2)*Math.PI+.08*Math.sin(time);x=.55*Math.cos(ph)+.09*Math.cos(a);z=.55*Math.sin(ph)+.09*Math.sin(a);y=2.5*p.i/12000-1.25}
+ else if(mode===3){x=p.x*1.06;y=-p.y*1.06;z=p.z*1.06}
  else if(mode===4){const R=.72+.28*Math.cos(3*u);x=R*Math.cos(2*u)+.12*Math.cos(a);y=R*Math.sin(2*u)+.12*Math.sin(a);z=.35*Math.sin(3*u)+.09*p.v}
  else if(mode===5){x=p.v*1.05;y=Math.sin(a)*1.05;z=.65*(x*x-y*y)+.05*Math.sin(3*x+time)}
  else if(mode===6){x=p.bridge[0]*.55;y=-(p.bridge[1]-.36)*.55;z=p.bridge[2]*.55}
@@ -58,8 +61,11 @@ function draw(t){
  const k=4.5/(4.5-zz),sx=w/2+xx*s*k,sy=h/2+yy*s*k,dx=sx-px,dy=sy-py,d=Math.hypot(dx,dy);
  const f=!paused&&d<80&&d>0?44*Math.pow(1-d/80,1.4):0;
  if(!paused){p.dx+=(dx/(d||1)*f-p.dx)*ease;p.dy+=(dy/(d||1)*f-p.dy)*ease}else p.dx=p.dy=0;
- const alpha=Math.max(.04,Math.min(.85,(.13+p.a*.32)*(1+zz*.65)));
- g.fillStyle='rgba(221,223,217,'+alpha+')';const size=k*(.48+p.a*.65);g.fillRect(sx+p.dx,sy+p.dy,size,size);
+ p.globeMix+=((mode===3?1:0)-p.globeMix)*m;
+ const baseAlpha=Math.max(.04,Math.min(.85,(.13+p.a*.32)*(1+zz*.65)));
+ const earthAlpha=(p.land?.22+p.a*.46:.025+p.a*.065)*(zz>0?.55+Math.min(1,zz)*.45:.09);
+ const alpha=baseAlpha+(earthAlpha-baseAlpha)*p.globeMix;
+ g.fillStyle='rgba(221,223,217,'+alpha+')';const size=k*((.48+p.a*.65)*(1-p.globeMix)+(p.land?.48+p.a*.65:.35+p.a*.4)*p.globeMix);g.fillRect(sx+p.dx,sy+p.dy,size,size);
  }
  requestAnimationFrame(draw)
 }
