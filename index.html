@@ -97,7 +97,7 @@ requestAnimationFrame(draw);
 
 if(matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)').matches){
 const ring=document.createElement('div');ring.id='orbital-cursor';ring.setAttribute('aria-hidden','true');document.body.append(ring);
-window.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;document.body.classList.add('orbital-ready');ring.style.opacity='1';ring.style.transform='translate3d('+(e.clientX-13)+'px,'+(e.clientY-13)+'px,0)';ring.classList.toggle('active',!!e.target.closest?.('a,button'))},{passive:true});
+window.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;document.body.classList.add('orbital-ready');ring.style.opacity='1';ring.style.transform='translate3d('+(e.clientX-13)+'px,'+(e.clientY-13)+'px,0)';ring.classList.toggle('active',!!e.target.closest?.('a,button,canvas'))},{passive:true});
 window.addEventListener('pointerdown',()=>ring.classList.add('down'));window.addEventListener('pointerup',()=>ring.classList.remove('down'));window.addEventListener('pointercancel',()=>ring.classList.remove('down'));
 function hideRing(){ring.style.opacity='0';ring.classList.remove('down');document.body.classList.remove('orbital-ready')}
 document.documentElement.addEventListener('pointerleave',hideRing);window.addEventListener('blur',hideRing);
