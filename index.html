@@ -173,7 +173,7 @@ if(slowFrames>=18){activeCount=Math.max(mobile?9000:6000,Math.floor(activeCount*
 if(fastFrames>=180){activeCount=Math.min(particleCount,Math.ceil(activeCount*1.1));fastFrames=0}}
  if(!paused){if(!drag)angle+=dt*.00022;time+=dt*.00065;}
  g.clearRect(0,0,w,h);
- const s=Math.min(w,h)*(matchMedia('(min-width: 900px) and (min-height: 560px)').matches?.32:.30),ca=Math.cos(angle),sa=Math.sin(angle),ct=Math.cos(tilt),st=Math.sin(tilt),ease=1-Math.exp(-dt*.012);
+ const s=Math.min(w,h)*(matchMedia('(min-width: 900px) and (min-height: 560px)').matches?.32:mobile?.35:.30),ca=Math.cos(angle),sa=Math.sin(angle),ct=Math.cos(tilt),st=Math.sin(tilt),ease=1-Math.exp(-dt*.012);
  const morph=1-Math.exp(-dt*.0035);
  const renderCount=activeCount;
  for(let index=0;index<renderCount;index++){
