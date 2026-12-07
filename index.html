@@ -5,8 +5,7 @@
 @media (min-width: 900px) and (min-height: 560px){main{position:relative;max-width:none;width:100%;height:100svh;min-height:0;padding:0;overflow:hidden}main canvas{position:absolute;left:25%;top:0;width:75%;height:100%;}main section{position:absolute;left:clamp(40px,5vw,88px);bottom:clamp(40px,6vh,80px);z-index:1}main h1{font-size:46px}}
 
 section p a{position:relative}
-section p a::after{content:'↗';position:absolute;left:100%;top:-.65em;font-size:.7em;opacity:0;transform:translate(-3px,3px);transition:opacity .2s,transform .2s;pointer-events:none}
-section p a:hover::after,section p a:focus-visible::after{opacity:1;transform:translate(1px,0)}
+section p a:hover,section p a:focus-visible{color:#fff}
 nav a svg,nav button{transition:scale .2s ease,color .2s ease;transform-origin:center}
 nav a:hover svg,nav a:focus-visible svg,nav button:hover,nav button:focus-visible{scale:1.12;color:white}
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
@@ -17,7 +16,7 @@ body.orbital-ready,body.orbital-ready a,body.orbital-ready button,body.orbital-r
 #orbital-cursor.active::before{scale:1.45;border-color:#ddd}
 #orbital-cursor.down::before{scale:.72}
 }
-@media(prefers-reduced-motion:reduce){section p a::after,nav a svg,nav button{transition:none}}
+@media(prefers-reduced-motion:reduce){nav a svg,nav button{transition:none}}
 </style></head><body><main><canvas aria-label="Rotating organic particle sculpture"></canvas><section><h1>Barrett Johnson</h1><p>Product marketing at <a href="https://mercury.com">Mercury</a>.<br>Previously at Scenery, Webflow &amp; Swiftype.</p><nav aria-label="Social links"><a href="https://github.com/brjohnson" aria-label="GitHub"><svg viewBox="0 0 24 24"><path d="M9 19c-4 1.5-4-2-6-2.5M15 22v-4a3.5 3.5 0 0 0-1-2.7c3.3-.4 6.7-1.6 6.7-7A5.5 5.5 0 0 0 19 4.5 5 5 0 0 0 18.8 1S17.5.6 15 2.5a13 13 0 0 0-6 0C6.5.6 5.2 1 5.2 1A5 5 0 0 0 5 4.5a5.5 5.5 0 0 0-1.7 3.8c0 5.4 3.4 6.6 6.7 7A3.5 3.5 0 0 0 9 18v4"/></svg></a><a href="https://www.linkedin.com/in/barrettrolandjohnson" aria-label="LinkedIn"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="4" height="13"/><circle cx="5" cy="4" r="1.7"/><path d="M11 21V8h4v2c1-3 7-3 7 3v8h-4v-7c0-3-3-3-3 0v7z"/></svg></a><a href="mailto:get@barrettjohnson.me" aria-label="Email"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 6 10 7L22 6"/></svg></a><button aria-label="Pause animation" title="Pause animation">Ⅱ</button></nav></section></main><script>
 const c=document.querySelector('canvas'),g=c.getContext('2d'),b=document.querySelector('button');
 let w,h,angle=.3,tilt=.34,time=0,mode=0,px=-1000,py=-1000,drag=null,paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
