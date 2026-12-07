@@ -85,20 +85,18 @@ body.orbital-ready,body.orbital-ready a,body.orbital-ready button,body.orbital-r
 }
 @media(prefers-reduced-motion:reduce){nav a svg,nav button{transition:none}}
 canvas:focus-visible{outline:1px solid #777}
-#hint{display:none}
-@media(pointer:coarse){#hint{display:block;text-align:center;color:#999;font-size:11px;transition:opacity .35s}
-#hint.dismissed{opacity:0}}
+
 @media(prefers-reduced-motion:no-preference){section{animation:enter .65s ease both}
 @keyframes enter{from{opacity:0}
 to{opacity:1}}}
-@media(prefers-reduced-motion:reduce){#hint{transition:none}}
+
 </style>
 </head>
 <body>
 <main>
 <canvas aria-label="Rotating organic particle sculpture">
 </canvas>
-<p id="hint">tap to transform · drag to rotate</p>
+
 <section>
 <h1>Barrett Johnson</h1>
 <p>Product marketing at <a href="https://mercury.com">Mercury</a>.<br>Previously at Scenery, Webflow &amp; Swiftype.</p>
@@ -121,7 +119,7 @@ c.tabIndex=0;c.setAttribute('aria-label','Interactive particle sculpture. Drag t
 function resize(){w=c.clientWidth;h=c.clientHeight;let d=Math.min(devicePixelRatio||1,2);c.width=w*d;c.height=h*d;g.setTransform(d,0,0,d,0,0);invalidate()}
 new ResizeObserver(resize).observe(c);resize();
 function pointer(e){const r=c.getBoundingClientRect();px=e.clientX-r.left;py=e.clientY-r.top}
-c.onpointerdown=e=>{document.getElementById('hint').classList.add('dismissed');pointer(e);drag={x:px,y:py,d:0,id:e.pointerId};c.setPointerCapture(e.pointerId);c.style.cursor='grabbing'};
+c.onpointerdown=e=>{pointer(e);drag={x:px,y:py,d:0,id:e.pointerId};c.setPointerCapture(e.pointerId);c.style.cursor='grabbing'};
 c.onpointermove=e=>{invalidate();pointer(e);if(drag&&drag.id===e.pointerId){let dx=px-drag.x,dy=py-drag.y;drag.d+=Math.hypot(dx,dy);angle+=dx*.009;tilt=Math.max(-1.4,Math.min(1.4,tilt+dy*.008));drag.x=px;drag.y=py}};
 function end(e,tap){invalidate();if(drag&&drag.id===e.pointerId){if(tap&&drag.d<8)nextMode();drag=null;c.style.cursor='grab'}
 px=py=-1000}
@@ -137,14 +135,14 @@ function wr(){return(waterSeed=waterSeed*16807%2147483647)/2147483647}
 function addTank(x,y,z,v=1){tank.push([x,y,z,v])}
 function beam(A,B,n,w=.025,v=1){for(let i=0;i<n;i++){let t=wr();addTank(...A.map((x,k)=>x+(B[k]-x)*t+(wr()-.5)*w),v)}}
 function surface(n,y0,y1,R,v=1){for(let i=0;i<n;i++){let t=wr(),a=wr()*6.283,rad=R(t,a);addTank(rad*Math.cos(a),y0+t*(y1-y0),rad*Math.sin(a),v)}}
-surface(4600,-.34,.94,(t,a)=>.76+.012*Math.cos(60*a),.85);
-surface(1800,.94,1.43,(t,a)=>.84*(1-t)+.018,1.1);
-for(let y of [-.34,-.28,.04,.34,.64,.91])surface(220,y-.017,y+.017,()=>.786,1.5);
-for(let i=0;i<60;i++){let a=i*6.283/60;beam([.77*Math.cos(a),-.33,.77*Math.sin(a)],[.77*Math.cos(a),.94,.77*Math.sin(a)],20,.008,.5)}
+surface(4600,-.34,.94,(t,a)=>.76+.006*Math.cos(60*a),.66);
+surface(1800,.94,1.43,(t,a)=>.84*(1-t)+.018,.88);
+for(let y of [-.34,-.28,.04,.34,.64,.91])surface(300,y-.008,y+.008,()=>.786,1.85);
+for(let i=0;i<60;i++){let a=i*6.283/60;beam([.77*Math.cos(a),-.33,.77*Math.sin(a)],[.77*Math.cos(a),.94,.77*Math.sin(a)],24,.005,.85)}
 for(let i=0;i<500;i++){let a=wr()*6.283,R=.76*Math.sqrt(wr());addTank(R*Math.cos(a),-.35,R*Math.sin(a),.8)}
-for(let i=0;i<4;i++){let a=Math.PI/4+i*Math.PI/2,b=a+Math.PI/2,A=[.66*Math.cos(a),-.36,.66*Math.sin(a)],B=[.78*Math.cos(a),-1.32,.78*Math.sin(a)],C=[.66*Math.cos(b),-.36,.66*Math.sin(b)],D=[.78*Math.cos(b),-1.32,.78*Math.sin(b)];beam(A,B,300,.065,1.3);beam(A,C,140,.06,1.1);beam(B,D,100,.045,.9);beam(A,D,100,.025,1);beam(B,C,100,.025,1)}
-for(let x of [-.13,.13])beam([x,-1.32,.82],[x,1.02,.82],160,.025,1.2);
-for(let i=0;i<17;i++){let y=-1.29+i*.135;beam([-.13,y,.82],[.13,y,.82],30,.018,1.2)}
+for(let i=0;i<4;i++){let a=Math.PI/4+i*Math.PI/2,b=a+Math.PI/2,A=[.66*Math.cos(a),-.36,.66*Math.sin(a)],B=[.78*Math.cos(a),-1.32,.78*Math.sin(a)],C=[.66*Math.cos(b),-.36,.66*Math.sin(b)],D=[.78*Math.cos(b),-1.32,.78*Math.sin(b)];beam(A,B,300,.038,1.65);beam(A,C,140,.035,1.5);beam(B,D,100,.028,1.25);beam(A,D,100,.016,1.3);beam(B,C,100,.025,1)}
+for(let x of [-.13,.13])beam([x,-1.32,.82],[x,1.02,.82],160,.014,1.65);
+for(let i=0;i<17;i++){let y=-1.29+i*.135;beam([-.13,y,.82],[.13,y,.82],30,.012,1.65)}
 for(let i=tank.length-1;i>0;i--){let j=Math.floor(wr()*(i+1));[tank[i],tank[j]]=[tank[j],tank[i]]}
 points.forEach((p,i)=>{const q=tank[i%tank.length];p.tank=i<tank.length?q:[q[0]+(wr()-.5)*.014,q[1]+(wr()-.5)*.014,q[2]+(wr()-.5)*.014,q[3]];p.tankMix=0;p.phase=rand()*Math.PI*2;p.i=i});
 // Natural Earth 1:110m land polygons (public domain).
@@ -200,9 +198,9 @@ else p.dx=p.dy=0;
  const baseAlpha=Math.max(.04,Math.min(.85,(.13+p.a*.32)*(1+zz*.65)));
  const earthAlpha=p.land?(.58+p.a*.42)*(.72+.28*Math.max(0,Math.min(1,(zz+.15)/.85))):(.018+p.a*.035);
  p.tankMix+=((mode===4?1:0)-p.tankMix)*m;
- const towerAlpha=Math.max(.04,Math.min(.92,p.tank[3]*(.34+zz*.23)));
+ const towerAlpha=Math.max(.04,Math.min(.92,p.tank[3]*(.40+zz*.24)));
  const alpha=baseAlpha+(earthAlpha-baseAlpha)*p.globeMix+(towerAlpha-baseAlpha)*p.tankMix;
- g.fillStyle=palette[Math.max(0,Math.min(128,Math.round(alpha*Math.sqrt(12000/renderCount)*128)))];const size=k*((.48+p.a*.65)*(1-p.globeMix)+(p.land?.48+p.a*.65:.35+p.a*.4)*p.globeMix);g.fillRect(sx+p.dx,sy+p.dy,size,size);
+ g.fillStyle=palette[Math.max(0,Math.min(128,Math.round(alpha*Math.sqrt(12000/renderCount)*128)))];const size=k*((.48+p.a*.65)*(1-p.globeMix)+(p.land?.48+p.a*.65:.35+p.a*.4)*p.globeMix);const crispSize=size*(1-.23*p.tankMix);g.fillRect(sx+p.dx,sy+p.dy,crispSize,crispSize);
  }
  if(!paused)raf=requestAnimationFrame(draw);
 }
