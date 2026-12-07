@@ -50,7 +50,7 @@ function draw(t){
  let x=rad*Math.cos(u),y=rad*Math.sin(u),z=v*Math.sin(tw)+.08*Math.sin(2*u+time);
  const r=1+.12*Math.sin(4*p.x+3*p.y+time)*Math.cos(4*p.z-time*.7);
  const a=p.phase;
- if(mode===1){x=p.x*r;y=p.y*r;z=p.z*r}
+ if(mode===1){x=p.x;y=p.y;z=p.z;const f=1+.24*Math.sin(3*x+2*y+time)*Math.cos(3*z-time*.7)+.15*Math.sin(4*y-2*z+time*.8);x=x*f*1.14+.12*Math.sin(y*3+time);y=y*f*.94;z=z*f*.89+.13*Math.sin(x*3-time)}
  else if(mode===2){const R=.94+.36*Math.cos(a)+.035*Math.sin(3*u+time);x=R*Math.cos(u);y=R*Math.sin(u);z=.36*Math.sin(a)}
  else if(mode===3){x=p.x*1.06;y=-p.y*1.06;z=p.z*1.06}
  else if(mode===4){x=p.tank[0]*.95;y=-p.tank[1]*.95;z=p.tank[2]*.95}
