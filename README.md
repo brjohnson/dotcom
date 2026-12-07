@@ -4,7 +4,7 @@ My personal website, [barrettjohnson.me](https://barrettjohnson.me) - rebuilt wi
 
 ## particles
 
-The sculptures on the homepage are made up of 12,000 particles in three-dimensional space. Click or tap to cycle through different objects, with the particles smoothly interpolating between forms. Drag to rotate the sculptures or move your cursor through it to displace the particles.
+The sculptures on the homepage are made up of 12,000 to 48,000 particles, depending on screen size, in three-dimensional space. Click or tap to cycle through different objects, with the particles smoothly interpolating between forms. Drag to rotate the sculptures or move your cursor through it to displace the particles.
 
 ## how it's built
 
