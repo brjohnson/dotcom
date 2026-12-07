@@ -4,16 +4,20 @@
 
 @media (min-width: 900px) and (min-height: 560px){main{position:relative;max-width:none;width:100%;height:100svh;min-height:0;padding:0;overflow:hidden}main canvas{position:absolute;left:25%;top:0;width:75%;height:100%;}main section{position:absolute;left:clamp(40px,5vw,88px);bottom:clamp(40px,6vh,80px);z-index:1}main h1{font-size:46px}}
 
+section p a{position:relative}
+section p a::after{content:'↗';position:absolute;left:100%;top:-.65em;font-size:.7em;opacity:0;transform:translate(-3px,3px);transition:opacity .2s,transform .2s;pointer-events:none}
+section p a:hover::after,section p a:focus-visible::after{opacity:1;transform:translate(1px,0)}
+nav a svg,nav button{transition:scale .2s ease,color .2s ease;transform-origin:center}
+nav a:hover svg,nav a:focus-visible svg,nav button:hover,nav button:focus-visible{scale:1.12;color:white}
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
-body,body a,body button,main canvas{cursor:none!important}
-#cursor-trail{position:fixed;inset:0;pointer-events:none;z-index:10;overflow:hidden}
-#cursor-trail i{position:absolute;left:0;top:0;border-radius:50%;background:#dddfd9;pointer-events:none}
-section p a{position:relative;display:inline-block}
-section p a i{position:absolute;left:50%;top:50%;width:1.5px;height:1.5px;border-radius:50%;background:#dddfd9;opacity:0;pointer-events:none;transition:transform .55s ease,opacity .35s ease}
-section p a:hover i,section p a:focus-visible i{opacity:.65;transform:translate(var(--x),var(--y))}
-nav a svg,nav button{transition:translate .2s ease,color .2s ease}
-nav a svg,nav button{translate:var(--mx,0px) var(--my,0px)}
+body.orbital-ready,body.orbital-ready a,body.orbital-ready button,body.orbital-ready canvas{cursor:none!important}
+#orbital-cursor{position:fixed;left:0;top:0;width:26px;height:26px;pointer-events:none;z-index:10;opacity:0}
+#orbital-cursor::before{content:'';position:absolute;inset:0;border:1px solid #aaa;border-radius:50%;transition:scale .18s ease,border-color .18s}
+#orbital-cursor::after{content:'';position:absolute;left:11.5px;top:11.5px;width:3px;height:3px;background:#dddfd9;border-radius:50%}
+#orbital-cursor.active::before{scale:1.45;border-color:#ddd}
+#orbital-cursor.down::before{scale:.72}
 }
+@media(prefers-reduced-motion:reduce){section p a::after,nav a svg,nav button{transition:none}}
 </style></head><body><main><canvas aria-label="Rotating organic particle sculpture"></canvas><section><h1>Barrett Johnson</h1><p>Product marketing at <a href="https://mercury.com">Mercury</a>.<br>Previously at Scenery, Webflow &amp; Swiftype.</p><nav aria-label="Social links"><a href="https://github.com/brjohnson" aria-label="GitHub"><svg viewBox="0 0 24 24"><path d="M9 19c-4 1.5-4-2-6-2.5M15 22v-4a3.5 3.5 0 0 0-1-2.7c3.3-.4 6.7-1.6 6.7-7A5.5 5.5 0 0 0 19 4.5 5 5 0 0 0 18.8 1S17.5.6 15 2.5a13 13 0 0 0-6 0C6.5.6 5.2 1 5.2 1A5 5 0 0 0 5 4.5a5.5 5.5 0 0 0-1.7 3.8c0 5.4 3.4 6.6 6.7 7A3.5 3.5 0 0 0 9 18v4"/></svg></a><a href="https://www.linkedin.com/in/barrettrolandjohnson" aria-label="LinkedIn"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="4" height="13"/><circle cx="5" cy="4" r="1.7"/><path d="M11 21V8h4v2c1-3 7-3 7 3v8h-4v-7c0-3-3-3-3 0v7z"/></svg></a><a href="mailto:get@barrettjohnson.me" aria-label="Email"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 6 10 7L22 6"/></svg></a><button aria-label="Pause animation" title="Pause animation">Ⅱ</button></nav></section></main><script>
 const c=document.querySelector('canvas'),g=c.getContext('2d'),b=document.querySelector('button');
 let w,h,angle=.3,tilt=.34,time=0,mode=0,px=-1000,py=-1000,drag=null,paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -93,14 +97,10 @@ function draw(t){
 requestAnimationFrame(draw);
 
 if(matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)').matches){
-const trail=document.createElement('div');trail.id='cursor-trail';trail.setAttribute('aria-hidden','true');document.body.append(trail);
-const dots=Array.from({length:24},(_,i)=>{const el=document.createElement('i');const size=i===0?4:1+(i%3)*.45;el.style.width=el.style.height=size+'px';el.style.opacity='0';trail.append(el);return el});
-let pos=[],lastMove=0,visible=false;
-window.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const now=performance.now();if(!visible){pos=[];visible=true}if(!pos.length||Math.hypot(e.clientX-pos[0].x,e.clientY-pos[0].y)>2){pos.unshift({x:e.clientX,y:e.clientY,t:now});pos=pos.slice(0,dots.length)}else{pos[0]={x:e.clientX,y:e.clientY,t:now}}lastMove=now;paint(now)},{passive:true});
-function paint(now){dots.forEach((el,i)=>{const p=pos[i];if(!p||!visible){el.style.opacity='0';return}const fade=i===0?1:Math.max(0,1-(now-p.t)/380)*(.7-i*.023);el.style.opacity=String(fade);el.style.transform='translate3d('+(p.x-parseFloat(el.style.width)/2+ (i?Math.sin(i*7)*i*.12:0))+'px,'+(p.y-parseFloat(el.style.height)/2+(i?Math.cos(i*3)*i*.12:0))+'px,0)'})}
-function fadeTrail(now){if(visible&&now-lastMove<450)paint(now);requestAnimationFrame(fadeTrail)}requestAnimationFrame(fadeTrail);
-document.documentElement.addEventListener('pointerleave',()=>{visible=false;paint(performance.now())});window.addEventListener('blur',()=>{visible=false;paint(performance.now())});
-const mercury=document.querySelector('a[href="https://mercury.com"]');if(mercury){for(let i=0;i<28;i++){const dot=document.createElement('i'),a=i*2.39996,r=12+(i*13%36);dot.setAttribute('aria-hidden','true');dot.style.setProperty('--x',Math.cos(a)*r+'px');dot.style.setProperty('--y',Math.sin(a)*r*.55+'px');mercury.append(dot)}}
-document.querySelectorAll('nav a,nav button').forEach(el=>{el.addEventListener('pointermove',e=>{const b=el.getBoundingClientRect();el.style.setProperty('--mx',Math.max(-6,Math.min(6,(e.clientX-b.left-b.width/2)*.25))+'px');el.style.setProperty('--my',Math.max(-6,Math.min(6,(e.clientY-b.top-b.height/2)*.25))+'px')});el.addEventListener('pointerleave',()=>{el.style.setProperty('--mx','0px');el.style.setProperty('--my','0px')})});
+const ring=document.createElement('div');ring.id='orbital-cursor';ring.setAttribute('aria-hidden','true');document.body.append(ring);
+window.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;document.body.classList.add('orbital-ready');ring.style.opacity='1';ring.style.transform='translate3d('+(e.clientX-13)+'px,'+(e.clientY-13)+'px,0)';ring.classList.toggle('active',!!e.target.closest?.('a,button'))},{passive:true});
+window.addEventListener('pointerdown',()=>ring.classList.add('down'));window.addEventListener('pointerup',()=>ring.classList.remove('down'));window.addEventListener('pointercancel',()=>ring.classList.remove('down'));
+function hideRing(){ring.style.opacity='0';ring.classList.remove('down');document.body.classList.remove('orbital-ready')}
+document.documentElement.addEventListener('pointerleave',hideRing);window.addEventListener('blur',hideRing);
 }
 </script></body></html>
