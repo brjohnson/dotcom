@@ -20,16 +20,17 @@ function toggle(){b.textContent=paused?'▶':'Ⅱ';b.setAttribute('aria-label',p
 b.onclick=()=>{paused=!paused;toggle()};toggle();
 // HAER NY-18 dimensions in feet; procedural architectural approximation.
 const bridge=[];
- // Single Gothic tower, stylized masonry geometry with two open pointed arches.
- const H=2.5,W=1.48,D=.58;
- function opening(y,x){const h=y-.35,d=Math.min(Math.abs(x-.36),Math.abs(x+.36));if(h<0||h>1.48)return false;const width=h<.91?.235:Math.sqrt(Math.max(0,.57*.57-(h-.91)**2))-.335*(h-.91)/.57-.335;return d<Math.max(0,width)}
- function hole(y,x){const h=y-.35,d=Math.min(Math.abs(x-.36),Math.abs(x+.36));return h>=0&&h<1.48&&d<(h<.91?.235: .235*(1-((h-.91)/.57)**1.45))}
- function add(x,y,z){bridge.push([x,y-1.25,z])}
- for(let i=0;i<6500;i++){let y=rand()*H,x=(rand()-.5)*W*(1-.065*y/H);if(hole(y,x)){i--;continue}add(x,y,(rand()<.5?-1:1)*D/2)}
- for(let i=0;i<1800;i++){let y=rand()*H;add((rand()<.5?-1:1)*W/2*(1-.065*y/H),y,(rand()-.5)*D)}
- for(let center of [-.36,.36])for(let side of [-1,1])for(let i=0;i<650;i++){let h=rand()*1.48,width=h<.91?.235:.235*(1-((h-.91)/.57)**1.45);add(center+side*width,.35+h,(rand()-.5)*D)}
- for(let y of [0,.12,.32,2.18,2.29,2.42,2.5])for(let i=0;i<250;i++){let x=(rand()-.5)*W;add(x,y,(rand()<.5?-1:1)*(D/2+.035))}
- for(let i=0;i<700;i++)add((rand()-.5)*W,H,(rand()-.5)*D);
+function waterAdd(x,y,z){bridge.push([x,y,z])}
+function waterLine(A,B,n,j=.018){for(let i=0;i<n;i++){let t=rand();waterAdd(...A.map((x,k)=>x+(B[k]-x)*t+(rand()-.5)*j))}}
+function waterRing(y,R,n){for(let i=0;i<n;i++){let t=rand()*Math.PI*2;waterAdd(R*Math.cos(t),y+(rand()-.5)*.025,R*Math.sin(t))}}
+function waterLathe(y0,y1,R,n){for(let i=0;i<n;i++){let t=rand(),p=rand()*Math.PI*2,rad=R(t,p);waterAdd(rad*Math.cos(p),y0+(y1-y0)*t,rad*Math.sin(p))}}
+waterLathe(-.15,.91,(t,p)=>.77+.009*Math.cos(p*64),4800);
+waterLathe(.91,1.38,t=>.83*(1-t)+.015,2300);
+for(let y of [-.15,-.09,.22,.55,.86,.91])waterRing(y,.79,350);
+for(let i=0;i<64;i++){let p=i*Math.PI*2/64;waterLine([.78*Math.cos(p),-.14,.78*Math.sin(p)],[.78*Math.cos(p),.9,.78*Math.sin(p)],30,.005)}
+for(let i=0;i<4;i++){let p=Math.PI/4+i*Math.PI/2,q=p+Math.PI/2,A=[.66*Math.cos(p),-.15,.66*Math.sin(p)],B=[.85*Math.cos(p),-1.4,.85*Math.sin(p)],C=[.66*Math.cos(q),-.15,.66*Math.sin(q)],D=[.85*Math.cos(q),-1.4,.85*Math.sin(q)];waterLine(A,B,260,.055);waterLine(A,D,130);waterLine(B,C,130);waterLine(B,D,90)}
+for(let i=0;i<10;i++){let y=-1.4+i*.13;waterLine([.67,y,.47],[.67,y,.69],30)}
+waterLine([.67,-1.4,.47],[.67,-.15,.47],130);waterLine([.67,-1.4,.69],[.67,-.15,.69],130);
 for(let i=bridge.length-1;i>0;i--){let j=Math.floor(rand()*(i+1));[bridge[i],bridge[j]]=[bridge[j],bridge[i]]}
 points.forEach((p,i)=>{p.bridge=bridge[i%bridge.length];p.phase=rand()*Math.PI*2;p.i=i});
 // Natural Earth 1:110m land polygons (public domain).
@@ -52,7 +53,7 @@ function draw(t){
  else if(mode===3){x=p.x*1.06;y=-p.y*1.06;z=p.z*1.06}
  else if(mode===4){const R=.72+.28*Math.cos(3*u);x=R*Math.cos(2*u)+.12*Math.cos(a);y=R*Math.sin(2*u)+.12*Math.sin(a);z=.35*Math.sin(3*u)+.09*p.v}
  else if(mode===5){x=p.v*1.05;y=Math.sin(a)*1.05;z=.65*(x*x-y*y)+.05*Math.sin(3*x+time)}
- else if(mode===6){x=p.bridge[0]*.92;y=-p.bridge[1]*.92;z=p.bridge[2]*.92}
+ else if(mode===6){x=p.bridge[0]*.84;y=-p.bridge[1]*.84;z=p.bridge[2]*.84}
  const m=paused||p.cx===undefined?1:1-Math.exp(-dt*.0035);
  p.cx=(p.cx??x)+(x-(p.cx??x))*m;p.cy=(p.cy??y)+(y-(p.cy??y))*m;p.cz=(p.cz??z)+(z-(p.cz??z))*m;
  x=p.cx;y=p.cy;z=p.cz;
