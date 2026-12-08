@@ -198,7 +198,7 @@ else p.dx=p.dy=0;
  p.tankMix+=((mode===4?1:0)-p.tankMix)*m;
  const towerAlpha=Math.max(.04,Math.min(.92,p.tank[3]*(.40+zz*.24)));
  const alpha=baseAlpha+(earthAlpha-baseAlpha)*p.globeMix+(towerAlpha-baseAlpha)*p.tankMix;
- g.fillStyle=palette[Math.max(0,Math.min(128,Math.round(alpha*Math.sqrt(12000/renderCount)*128)))];const size=k*((.48+p.a*.65)*(1-p.globeMix)+(p.land?.48+p.a*.65:.35+p.a*.4)*p.globeMix);const crispSize=size*(1-.23*p.tankMix);g.fillRect(sx+p.dx,sy+p.dy,crispSize,crispSize);
+ g.fillStyle=palette[Math.max(0,Math.min(128,Math.round(alpha*1.25*Math.sqrt(12000/renderCount)*128)))];const size=k*((.48+p.a*.65)*(1-p.globeMix)+(p.land?.48+p.a*.65:.35+p.a*.4)*p.globeMix);const crispSize=size*(1-.23*p.tankMix);g.fillRect(sx+p.dx,sy+p.dy,crispSize,crispSize);
  }
  if(!paused)raf=requestAnimationFrame(draw);
 }
